@@ -62,6 +62,15 @@ try{
  await page.getByRole('heading',{name:'学习任务 · 1/1'}).waitFor();
  assert(await page.locator('#j-surface').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}));
  await page.screenshot({path:'test-results/galaxy-mobile.png'});
+ await page.setViewportSize({width:1280,height:850});
+ await page.getByRole('button',{name:'返回星球'}).click();
+ await page.getByRole('button',{name:'探索太阳系'}).click();
+ await page.locator('body.journey-solar-active').waitFor();
+ await page.locator('#solarstrip button').first().waitFor();
+ assert(await page.locator('#solarstrip button').count()>=9);
+ await page.screenshot({path:'test-results/solar-system.png'});
+ await page.getByRole('button',{name:'返回考研宇宙',exact:true}).click();
+ assert.equal(await page.locator('body.journey-solar-active').count(),0);
  assert.deepEqual(errors,[]);
  console.log('Galaxy browser: WebGL, stage markers, landing, local persistence and mobile layout passed');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

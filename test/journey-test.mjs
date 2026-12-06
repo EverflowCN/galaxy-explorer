@@ -25,5 +25,6 @@ assert.throws(()=>M.importWorld(JSON.stringify({format:'everflow-odyssey',versio
 assert.throws(()=>M.importWorld(' '.repeat(M.BACKUP_LIMIT+1)));
 new vm.Script(readFileSync(new URL('../journey/surface.js',import.meta.url),'utf8'));
 new vm.Script(readFileSync(new URL('../journey/journey.js',import.meta.url),'utf8'));
+new vm.Script(readFileSync(new URL('../journey/solar.js',import.meta.url),'utf8'));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert(html.includes('window.EverflowJourney.frame()'));assert(html.includes('src="journey/journey.js"'));
 console.log('Journey model, deterministic terrain, privacy thresholds and browser script syntax passed');

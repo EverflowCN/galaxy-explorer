@@ -23,3 +23,7 @@ Export downloads an `everflow-odyssey` v1 JSON file containing only the local st
 ## Personal ship and stage route
 
 Six standard study stages are connected by dashed 3D arcs. Earlier segments reflect self-reported stage order, not verified mastery. The personal ship follows the explicitly selected current stage; exploring another planet or the next stage never changes personal progress automatically. Custom planets are outside the ordered stage route. Reduced-motion preferences disable ship relocation animations.
+
+## Solar system exploration
+
+The Solar System entry reuses the original Galaxy Explorer solar renderer, planetary textures, orbit/time/scale controls, celestial information cards and fly-to camera. Simplified Chinese is selected on entry. The study universe remains fictional and separate from real astronomy. The Earth learning base shortcut returns to the selected study stage (or launch if unset) without changing the current-stage setting. `?solar=1` starts in the Solar System. No real-time ephemeris or planetary surface physics is claimed. Browser verification remains required.
