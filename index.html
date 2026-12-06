@@ -239,6 +239,7 @@
   #audiolist .a-track:focus-visible { outline-offset: -2px; } /* the list clips its overflow */
   #audiolist .a-track.on { color: #34d399; }
 </style>
+<link rel="stylesheet" href="journey/journey.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -4539,6 +4540,7 @@
     if (!stepFly()) controls.update(); // while flying to a galaxy, stepFly drives the camera
     render();
     updateBeacons(); // after render: galaxyRoot/camera world matrices are fresh
+    if (window.EverflowJourney) window.EverflowJourney.frame();
     rafId = requestAnimationFrame(frame);
   }
   function rescalePointSizes(f) { // point shaders bake renderer.getPixelRatio() into uSize/uCap at build time
@@ -5819,5 +5821,7 @@
     document.head.appendChild(solarTestScript);
   } else startLoop();
 </script>
+<script src="journey/model.js"></script>
+<script src="journey/journey.js"></script>
 </body>
 </html>

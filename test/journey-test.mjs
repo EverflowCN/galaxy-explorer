@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url),M=require('../journey/model.js');
+assert.equal(M.stages.length,6);
+assert.equal(M.normalize({stage:'invalid'}).stage,null);
+let s=M.normalize({stage:'papers'});assert.equal(s.stage,'papers');
+s=M.addWorld(s,{id:'custom-abc',name:'测试星球',desc:'数学复习',color:'#89acf2'});
+assert.equal(s.worlds.length,1);assert.equal(M.normalize(JSON.parse(JSON.stringify(s))).worlds[0].name,'测试星球');
+assert.throws(()=>M.addWorld(s,s.worlds[0]));
+assert.equal(M.normalize({...s,visited:['papers/math','papers/math','bad/cs']}).visited.length,1);
+assert.deepEqual(M.terrain('papers'),M.terrain('papers'));assert.notDeepEqual(M.terrain('papers'),M.terrain('sprint'));
+assert.equal(M.crowd({total:100,stages:[]}),null);assert.equal(M.crowd({source:'consented-aggregate',total:3,stages:[]}),null);
+assert.deepEqual(M.crowd({source:'consented-aggregate',total:20,stages:[{id:'papers',count:12},{id:'sprint',count:2}]}).stages,[{id:'papers',count:12}]);
+new vm.Script(readFileSync(new URL('../journey/journey.js',import.meta.url),'utf8'));
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert(html.includes('window.EverflowJourney.frame()'));assert(html.includes('src="journey/journey.js"'));
+console.log('Journey model, deterministic terrain, privacy thresholds and browser script syntax passed');

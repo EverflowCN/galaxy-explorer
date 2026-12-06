@@ -26,3 +26,6 @@ jobs:
       # Dependency-free: JS syntax, asset integrity, and HTML sanity checks.
       - name: Validate (JS syntax, assets, HTML)
         run: node .github/scripts/validate.mjs
+
+      - name: Validate Everflow Journey model
+        run: node test/journey-test.mjs
