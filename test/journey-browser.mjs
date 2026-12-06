@@ -26,6 +26,10 @@ try{
  assert.equal(await page.locator('canvas').count(),1,'Reuse the existing WebGL canvas');
  await page.getByRole('button',{name:'探索数学大陆'}).click();
  assert.equal(await page.getByRole('link',{name:'进入 Everflow 学习区域'}).getAttribute('href'),'https://evera.top/math/');
+ await page.getByRole('textbox',{name:'新学习任务'}).fill('重做线代');
+ await page.getByRole('button',{name:'添加任务',exact:true}).click();
+ await page.getByRole('checkbox',{name:'重做线代'}).check();
+ await page.getByRole('heading',{name:'学习任务 · 1/1'}).waitFor();
  await page.screenshot({path:'test-results/continent.png'});
  await page.getByRole('button',{name:'返回星球'}).click();
  assert.equal(await page.locator('body.journey-surface-active').count(),0);
@@ -35,6 +39,10 @@ try{
  await page.locator('#j-form button[type=submit]').click();
  await page.getByRole('heading',{name:'线代星',exact:true}).waitFor();
  assert.equal(await page.locator('#j-stages button').count(),7);
+ await page.getByRole('button',{name:'编辑星球'}).click();
+ await page.locator('#j-form input[name=name]').fill('线代复习星');
+ await page.getByRole('button',{name:'保存修改'}).click();
+ await page.getByRole('heading',{name:'线代复习星',exact:true}).waitFor();
  await page.reload({waitUntil:'domcontentloaded',timeout:120000});
  await page.locator('#j-stages button').last().waitFor({timeout:120000});
  assert.equal(await page.locator('#j-stages button').count(),7);
@@ -43,6 +51,8 @@ try{
  await page.screenshot({path:'test-results/galaxy-desktop.png'});
  await page.setViewportSize({width:390,height:844});await page.locator('#j-stages button').nth(3).click();
  await page.getByRole('button',{name:'降临大陆'}).click();
+ await page.getByRole('button',{name:'探索数学大陆'}).click();
+ await page.getByRole('heading',{name:'学习任务 · 1/1'}).waitFor();
  assert(await page.locator('#j-surface').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}));
  await page.screenshot({path:'test-results/galaxy-mobile.png'});
  assert.deepEqual(errors,[]);

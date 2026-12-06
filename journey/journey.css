@@ -21,3 +21,7 @@ body.journey-surface-active #j-surface{left:auto;right:18px;top:18px;transform:n
 body.journey-surface-active #j-map svg{max-height:24vh}
 body.journey-surface-active #j-surface h2{font-size:15px}
 @media(max-width:700px){body.journey-surface-active #j-surface{top:auto;bottom:8px;right:8px;width:calc(100vw - 16px);max-height:48dvh}body.journey-surface-active #j-map svg{max-height:18vh}}
+
+#j-world-actions{display:flex;gap:6px;margin-top:10px}#j-world-actions button{flex:1;font-size:12px}
+.j-tasks{margin-top:10px;border-top:1px solid #7894c449;padding-top:10px}.j-tasks progress{width:100%;height:5px;accent-color:#a8ccff}
+.j-task-list{display:grid;gap:5px;max-height:24vh;overflow:auto}.j-task{display:flex;justify-content:space-between;align-items:center;gap:8px}.j-task label{display:flex;align-items:center;gap:8px;min-width:0}.j-task span{overflow-wrap:anywhere}.j-task input:checked+span{text-decoration:line-through;opacity:.7}.j-task button{font-size:11px!important;padding:3px 7px!important;flex:none}.j-task-form{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.j-task-form input{flex:1;min-width:100px;background:#17253b;color:#e8eef8;border:1px solid #7894c449;border-radius:6px;padding:7px;font:inherit;font-size:12px}.j-task-form button{font-size:12px!important}.j-task-form p,#j-dialog-error{color:#f2b3a6;font-size:11px;margin:0}

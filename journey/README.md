@@ -7,3 +7,11 @@ This branch extends the original Galaxy Explorer without replacing its WebGL ren
 - Crowd distribution intentionally displays unavailable. A later opt-in backend must provide aggregate counts with a minimum cohort of 10 and suppression for groups below 5; never expose identities. No user records transmitted.
 - Stage is self-reported, visits are not knowledge mastery. Math and 408 links are navigation only; English/politics not yet linked. No shared authentication or Everflow cloud sync.
 - Run `node .github/scripts/validate.mjs` and `node test/journey-test.mjs`. Actual browser/WebGL verification still required before deployment.
+
+## Local world and task editor
+
+Custom planets can be renamed, recolored or deleted (with confirmation); deletion removes that planet's local tasks and visit records. Each world/subject pair has a checklist of self-reported study tasks. Completion is task completion, not measured knowledge mastery. The state schema migrates existing saves by defaulting tasks to an empty array.
+
+## Publication prerequisite
+
+The fork currently has no GitHub Pages site. Repository Settings → Actions → General must allow workflows; enable the repository's fork workflows in Actions if needed. Settings → Pages → Source must use GitHub Actions before a deployment can be verified. Do not merge the Galaxy branch merely to bypass browser tests.
