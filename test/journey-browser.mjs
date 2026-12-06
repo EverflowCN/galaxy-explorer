@@ -69,6 +69,10 @@ try{
  await page.locator('#solarstrip button').first().waitFor();
  assert(await page.locator('#solarstrip button').count()>=9);
  await page.screenshot({path:'test-results/solar-system.png'});
+ await page.evaluate(()=>selectSolarBody('mars'));
+ await page.getByRole('button',{name:'降临地表',exact:true}).click();await page.locator('body.journey-planet-landed').waitFor();await page.screenshot({path:'test-results/mars-surface.png'});
+ await page.getByRole('button',{name:'返回行星轨道'}).click();assert.equal(await page.locator('body.journey-planet-landed').count(),0);
+ await page.evaluate(()=>selectSolarBody('jupiter'));await page.waitForFunction(()=>document.getElementById('j-solar-land').disabled);
  await page.getByRole('button',{name:'返回考研宇宙',exact:true}).click();
  assert.equal(await page.locator('body.journey-solar-active').count(),0);
  assert.deepEqual(errors,[]);

@@ -27,3 +27,7 @@ Six standard study stages are connected by dashed 3D arcs. Earlier segments refl
 ## Solar system exploration
 
 The Solar System entry reuses the original Galaxy Explorer solar renderer, planetary textures, orbit/time/scale controls, celestial information cards and fly-to camera. Simplified Chinese is selected on entry. The study universe remains fictional and separate from real astronomy. The Earth learning base shortcut returns to the selected study stage (or launch if unset) without changing the current-stage setting. `?solar=1` starts in the Solar System. No real-time ephemeris or planetary surface physics is claimed. Browser verification remains required.
+
+## Rocky surface prototypes
+
+Mercury, Earth, Moon and Mars have separate deterministic terrain profiles using the existing renderer. These are synthetic landscapes, not real DEM/geographic data or continuous physical planetary descent. Gas giants and the Sun have no solid-surface landing action. Returning to orbit restores pause/control state; terrain resources are disposed. The Earth learning base is a separate fictional study area.
