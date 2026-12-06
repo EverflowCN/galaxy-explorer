@@ -20,6 +20,7 @@ try{
  await page.getByRole('heading',{name:'真题星',exact:true}).waitFor();
  await page.getByRole('button',{name:'标记为我的当前阶段'}).click();
  assert((await page.locator('#j-current').textContent()).includes('真题'));
+ await page.getByRole('button',{name:'定位我的飞船'}).click();await page.getByRole('heading',{name:'真题星',exact:true}).waitFor();await page.getByRole('button',{name:'探索下一阶段',exact:false}).click();await page.getByRole('heading',{name:'冲刺星',exact:true}).waitFor();assert((await page.locator('#j-current').textContent()).includes('真题'));await page.getByRole('button',{name:'定位我的飞船'}).click();
  await page.getByRole('button',{name:'降临大陆'}).click();
  await page.getByRole('heading',{name:'真题星 · 学科大陆'}).waitFor();
  await page.locator('body.journey-surface-active').waitFor();

@@ -19,3 +19,7 @@ The fork currently has no GitHub Pages site. Repository Settings → Actions →
 ## Backup and restore
 
 Export downloads an `everflow-odyssey` v1 JSON file containing only the local stage, custom planets, subject tasks and visit records. Import validates schema, file size and references; it previews counts and requires confirmation before replacing state. Malformed or unsupported backups leave current data unchanged. Backups are not sent to a server. A backup can contain personal learning plans; keep it private.
+
+## Personal ship and stage route
+
+Six standard study stages are connected by dashed 3D arcs. Earlier segments reflect self-reported stage order, not verified mastery. The personal ship follows the explicitly selected current stage; exploring another planet or the next stage never changes personal progress automatically. Custom planets are outside the ordered stage route. Reduced-motion preferences disable ship relocation animations.

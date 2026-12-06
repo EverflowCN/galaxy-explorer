@@ -29,9 +29,10 @@
   if(raw.visited.some(v=>typeof v!=='string'||v.split('/').length!==2))throw Error('无效大陆记录');
   return state
  }
+ function stageRoute(id){const index=stages.findIndex(s=>s.id===id);return {index,previous:index>0?stages[index-1].id:null,next:index>=0&&index<stages.length-1?stages[index+1].id:null,segments:stages.slice(1).map((s,i)=>({from:stages[i].id,to:s.id,traversed:index>i}))}}
  function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
  function seeded(seed){let n=seed>>>0;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
  function terrain(id){const rand=seeded(hash(id)),points=[];for(let i=0;i<56;i++){const a=i*Math.PI*2/56,r=78+rand()*17+8*Math.sin(a*3);points.push([Math.round(160+r*Math.cos(a)),Math.round(110+.74*r*Math.sin(a))])}return points}
  function crowd(raw){if(!raw||raw.source!=='consented-aggregate'||!Number.isInteger(raw.total)||raw.total<10||!Array.isArray(raw.stages))return null;const rows=raw.stages.filter(x=>valid.has(x?.id)&&Number.isInteger(x.count)&&x.count>=5);if(new Set(rows.map(x=>x.id)).size!==rows.length||rows.reduce((n,x)=>n+x.count,0)>raw.total)return null;return {total:raw.total,stages:rows}}
- return {stages,subjects,normalize,addWorld,editWorld,removeWorld,addTask,toggleTask,removeTask,taskStats,exportWorld,importWorld,BACKUP_LIMIT,terrain,crowd,hash,seeded};
+ return {stages,subjects,normalize,addWorld,editWorld,removeWorld,addTask,toggleTask,removeTask,taskStats,exportWorld,importWorld,BACKUP_LIMIT,stageRoute,terrain,crowd,hash,seeded};
 });

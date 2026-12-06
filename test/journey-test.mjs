@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const require=createRequire(import.meta.url),M=require('../journey/model.js');
-assert.equal(M.stages.length,6);
+assert.equal(M.stages.length,6);assert.equal(M.stageRoute('papers').next,'sprint');assert.equal(M.stageRoute('arrival').next,null);assert.equal(M.stageRoute('custom-abc').index,-1);assert.equal(M.stageRoute('papers').segments.filter(x=>x.traversed).length,3);
 assert.equal(M.normalize({stage:'invalid'}).stage,null);
 let s=M.normalize({stage:'papers'});assert.equal(s.stage,'papers');
 s=M.addWorld(s,{id:'custom-abc',name:'测试星球',desc:'数学复习',color:'#89acf2'});
