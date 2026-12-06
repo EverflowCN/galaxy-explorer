@@ -30,7 +30,7 @@ try{
  await page.locator('#j-form input[name=name]').fill('线代星');
  await page.locator('#j-form textarea').fill('特征值专项');
  await page.locator('#j-form button[type=submit]').click();
- await page.getByRole('heading',{name:'线代星星',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'线代星',exact:true}).waitFor();
  assert.equal(await page.locator('#j-stages button').count(),7);
  await page.reload({waitUntil:'domcontentloaded',timeout:120000});
  await page.locator('#j-stages button').last().waitFor({timeout:120000});

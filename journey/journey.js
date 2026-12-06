@@ -10,7 +10,7 @@
  const root=document.createElement('div');root.id='journey-app';
  root.innerHTML='<header class="j-header"><div><span class="j-eyebrow">EVERFLOW / ODYSSEY</span><h1>考研远征</h1><p>沿着自己的航线，抵达目标。</p></div><a href="?astronomy=1">原版天文探索 ↗</a></header><aside class="j-panel"><div class="j-eyebrow">PERSONAL JOURNEY</div><h2>我的旅程</h2><p id="j-current"></p><p id="j-crowd">群体分布 · 尚未连接真实匿名统计</p><p class="j-muted">选择星球可以探索；只有主动标记才改变你的阶段。</p><div id="j-stages"></div><button id="j-create" type="button">＋ 创建星球</button><button id="j-home" type="button">返回宇宙视角</button><div id="j-status" role="status"></div></aside><div id="j-markers" aria-label="考研星球"></div><section id="j-detail" hidden><button id="j-close" aria-label="关闭星球详情">×</button><div class="j-eyebrow">DESTINATION</div><h2 id="j-name"></h2><p id="j-desc"></p><button id="j-set" type="button">标记为我的当前阶段</button><button id="j-land" type="button">降临大陆 →</button></section><section id="j-surface" hidden aria-label="学科大陆"><header><button id="j-back" type="button">← 返回星球</button><span class="j-eyebrow">CONTINENT EXPLORATION</span></header><h2 id="j-surface-title"></h2><div id="j-map"></div><div id="j-subjects"></div><p class="j-muted">探索记录保存在本浏览器；访问大陆不等于掌握考点。英语与政治入口待接入。</p></section><dialog id="j-dialog"><form id="j-form"><h2>创建自定义星球</h2><label>名称<input name="name" maxlength="40" required></label><label>目标描述<textarea name="desc" maxlength="160" rows="3"></textarea></label><label>颜色<input name="color" type="color" value="#89acf2"></label><div class="j-actions"><button id="j-cancel" type="button">取消</button><button type="submit">创建星球</button></div></form></dialog>';
  document.body.append(root);document.body.classList.add('journey-mode');
- const $=id=>document.getElementById(id),worlds=()=>[...M.stages,...state.worlds];
+ const $=id=>document.getElementById(id),worlds=()=>[...M.stages,...state.worlds],worldName=w=>w.name.endsWith('星')?w.name:w.name+'星';
  const hasGL=typeof THREE!=='undefined'&&typeof scene!=='undefined'&&typeof camera!=='undefined'&&typeof controls!=='undefined'&&typeof renderer!=='undefined'&&!!renderer;
  let group=null;const visuals=new Map(),markerEls=new Map();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function save(){try{localStorage.setItem(K,JSON.stringify(state));saveError=false}catch{saveError=true}$('j-status').textContent=saveError?'本地保存失败，本次修改仅在当前页面有效。':''}
@@ -26,7 +26,7 @@
   const position=new THREE.Vector3(Math.cos(angle)*dist,12+Math.sin(index*1.6)*19,Math.sin(angle)*dist);
   const planet=new THREE.Mesh(new THREE.SphereGeometry(index<6?10:7,32,24),new THREE.MeshStandardMaterial({color:0xffffff,map:makeTexture(w),roughness:.95,emissive:new THREE.Color(w.color),emissiveIntensity:.17}));planet.position.copy(position);
   const halo=new THREE.Mesh(new THREE.SphereGeometry(index<6?10.5:7.4,24,16),new THREE.MeshBasicMaterial({color:w.color,transparent:true,opacity:.14,side:THREE.BackSide,depthWrite:false}));planet.add(halo);group.add(planet);visuals.set(w.id,{planet,position});
-  const marker=button(w.name+'星',()=>choose(w.id,true));marker.className='j-marker';marker.style.setProperty('--world-color',w.color);marker.dataset.world=w.id;$('j-markers').append(marker);markerEls.set(w.id,marker)
+  const marker=button(worldName(w),()=>choose(w.id,true));marker.className='j-marker';marker.style.setProperty('--world-color',w.color);marker.dataset.world=w.id;$('j-markers').append(marker);markerEls.set(w.id,marker)
  }
  if(hasGL){group=new THREE.Group();group.name='EverflowStudyWorlds';scene.add(group);group.add(new THREE.AmbientLight(0xc6d6ff,.7));const sun=new THREE.DirectionalLight(0xffe1bc,1.2);sun.position.set(0,200,300);group.add(sun)}
  else $('j-status').textContent='当前浏览器没有可用 WebGL，仍可使用阶段列表与大陆地图。';
@@ -34,18 +34,18 @@
   const current=worlds().find(w=>w.id===state.stage);$('j-current').textContent=current?'当前阶段 · '+current.name:'当前阶段 · 尚未设置';
   const list=$('j-stages');list.replaceChildren();for(const [i,w] of worlds().entries()){
    if(!visuals.has(w.id))createVisual(w,i);
-   const b=button(w.name+'星',()=>choose(w.id,true));b.className='j-stage';b.style.setProperty('--world-color',w.color);b.dataset.world=w.id;b.setAttribute('aria-current',state.stage===w.id?'true':'false');const dot=document.createElement('i');b.prepend(dot);if(state.stage===w.id){const tag=document.createElement('small');tag.textContent='你在这里';b.append(tag)}list.append(b);
+   const b=button(worldName(w),()=>choose(w.id,true));b.className='j-stage';b.style.setProperty('--world-color',w.color);b.dataset.world=w.id;b.setAttribute('aria-current',state.stage===w.id?'true':'false');const dot=document.createElement('i');b.prepend(dot);if(state.stage===w.id){const tag=document.createElement('small');tag.textContent='你在这里';b.append(tag)}list.append(b);
    const mark=markerEls.get(w.id);if(mark){mark.classList.toggle('current',state.stage===w.id);mark.setAttribute('aria-current',state.stage===w.id?'true':'false')}
   }
  }
  function choose(id,fly){
-  const w=worlds().find(s=>s.id===id);if(!w)return;selected=w;landing=false;$('j-surface').hidden=true;$('j-detail').hidden=false;$('j-name').textContent=w.name+'星';$('j-desc').textContent=w.desc||'自定义学习目标';$('j-set').textContent=state.stage===id?'已标记为当前阶段':'标记为我的当前阶段';$('j-set').disabled=state.stage===id;
+  const w=worlds().find(s=>s.id===id);if(!w)return;selected=w;landing=false;$('j-surface').hidden=true;$('j-detail').hidden=false;$('j-name').textContent=worldName(w);$('j-desc').textContent=w.desc||'自定义学习目标';$('j-set').textContent=state.stage===id?'已标记为当前阶段':'标记为我的当前阶段';$('j-set').disabled=state.stage===id;
   if(fly&&hasGL&&typeof flyTo==='function'&&visuals.has(id)){const p=visuals.get(id).position,dir=camera.position.clone().sub(p);if(dir.lengthSq()<1)dir.set(0,.4,1);dir.normalize();flyTo(p.clone().addScaledVector(dir,68),p,1100)}
  }
  function svgNode(name,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function showSurface(){
-  if(!selected)return;landing=true;$('j-detail').hidden=true;$('j-surface').hidden=false;$('j-surface-title').textContent=selected.name+'星 · 学科大陆';
-  const svg=svgNode('svg',{viewBox:'0 0 320 220',role:'img','aria-label':'程序生成的大陆地图'}),points=M.terrain(selected.id),poly=svgNode('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:selected.color,stroke:'#c7def8','stroke-width':'1.5'});svg.append(poly);
+  if(!selected)return;landing=true;$('j-detail').hidden=true;$('j-surface').hidden=false;$('j-surface-title').textContent=worldName(selected)+' · 学科大陆';
+  const svg=svgNode('svg',{viewBox:'0 0 320 220',role:'group','aria-label':'程序生成的大陆地图'}),points=M.terrain(selected.id),poly=svgNode('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:selected.color,stroke:'#c7def8','stroke-width':'1.5'});svg.append(poly);
   const seed=M.seeded(M.hash(selected.id+'-terrain'));for(let i=0;i<45;i++){const a=seed()*Math.PI*2,r=Math.sqrt(seed())*62,x=160+Math.cos(a)*r,y=110+Math.sin(a)*r*.72;svg.append(svgNode('path',{d:'M'+(x-4)+' '+(y+3)+' L'+x+' '+(y-4)+' L'+(x+4)+' '+(y+3),fill:'none',stroke:'#142f3d','stroke-opacity':'.34','stroke-width':'1'}))}
   const coords=[[122,81],[194,81],[122,141],[194,141]];
   M.subjects.forEach((s,i)=>{const [x,y]=coords[i],g=svgNode('g',{tabindex:0,role:'button','aria-label':'探索'+s.name});const c=svgNode('circle',{cx:x,cy:y,r:12,fill:'#0d243c',stroke:'#fff','stroke-width':state.visited.includes(selected.id+'/'+s.id)?2:1});const t=svgNode('text',{x,y:y+22,'text-anchor':'middle',fill:'#071524','font-size':10,'font-weight':'600'});t.textContent=s.name;g.append(c,t);g.addEventListener('click',()=>explore(s));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();explore(s)}});svg.append(g)});

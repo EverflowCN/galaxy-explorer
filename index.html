@@ -5732,6 +5732,7 @@
   }
   function musicRemember(state) { try { localStorage.setItem('gx-music', state); } catch (e) {} } // only user-driven states persist (not autoplay blocks)
   function musicToggle() {
+    if (!MUSIC_TRACKS.length) return;
     if (videoMode) { musicOn = false; musicPaint(); return; }
     if (!musicEl || musicTrack < 0) { musicPlay(0); return; } // first toggle starts track 1
     if (musicOn) { musicEl.muted = true; musicOn = false; musicRemember('off'); }
