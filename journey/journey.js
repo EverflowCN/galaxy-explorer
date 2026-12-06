@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  if(new URLSearchParams(location.search).get('astronomy')==='1')return;
- const M=window.JourneyModel,K='everflow-odyssey-v1';if(!M)return;
+ const M=window.JourneyModel,K='everflow-odyssey-v1';if(!M)return;document.title='Everflow Odyssey · 考研远征';
  let stored;try{stored=JSON.parse(localStorage.getItem(K)||'null')}catch{}
  let state=M.normalize(stored),selected=null,landing=false,saveError=false;
  const root=document.createElement('div');root.id='journey-app';
@@ -12,7 +12,7 @@
  document.body.append(root);document.body.classList.add('journey-mode');
  const $=id=>document.getElementById(id),worlds=()=>[...M.stages,...state.worlds];
  const hasGL=typeof THREE!=='undefined'&&typeof scene!=='undefined'&&typeof camera!=='undefined'&&typeof controls!=='undefined'&&typeof renderer!=='undefined'&&!!renderer;
- let group=null;const visuals=new Map(),markerEls=new Map();
+ let group=null;const visuals=new Map(),markerEls=new Map();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function save(){try{localStorage.setItem(K,JSON.stringify(state));saveError=false}catch{saveError=true}$('j-status').textContent=saveError?'本地保存失败，本次修改仅在当前页面有效。':''}
  function button(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);return b}
  function makeTexture(world){
@@ -51,7 +51,7 @@
   M.subjects.forEach((s,i)=>{const [x,y]=coords[i],g=svgNode('g',{tabindex:0,role:'button','aria-label':'探索'+s.name});const c=svgNode('circle',{cx:x,cy:y,r:12,fill:'#0d243c',stroke:'#fff','stroke-width':state.visited.includes(selected.id+'/'+s.id)?2:1});const t=svgNode('text',{x,y:y+22,'text-anchor':'middle',fill:'#071524','font-size':10,'font-weight':'600'});t.textContent=s.name;g.append(c,t);g.addEventListener('click',()=>explore(s));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();explore(s)}});svg.append(g)});
   $('j-map').replaceChildren(svg);const list=$('j-subjects');list.replaceChildren();M.subjects.forEach(s=>{const b=button(s.name+(state.visited.includes(selected.id+'/'+s.id)?' · 已访问':''),()=>explore(s));list.append(b)});$('j-back').focus()
  }
- function explore(s){if(!selected)return;const key=selected.id+'/'+s.id;if(!state.visited.includes(key)){state=M.normalize({...state,visited:[...state.visited,key]});save()}const old=$('j-region');if(old)old.remove();const panel=document.createElement('div');panel.id='j-region';const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=selected.desc||'自定义目标';panel.append(h,p);if(s.href){const a=document.createElement('a');a.href=s.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='进入 Everflow 学习区域 ↗';panel.append(a)}else{const msg=document.createElement('p');msg.textContent='该学科的正式学习入口尚未接入。';panel.append(msg)}$('j-subjects').after(panel)}
+ function explore(s){if(!selected)return;const key=selected.id+'/'+s.id;if(!state.visited.includes(key)){state=M.normalize({...state,visited:[...state.visited,key]});save();showSurface()}const old=$('j-region');if(old)old.remove();const panel=document.createElement('div');panel.id='j-region';const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=selected.desc||'自定义目标';panel.append(h,p);if(s.href){const a=document.createElement('a');a.href=s.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='进入 Everflow 学习区域 ↗';panel.append(a)}else{const msg=document.createElement('p');msg.textContent='该学科的正式学习入口尚未接入。';panel.append(msg)}$('j-subjects').after(panel)}
  $('j-set').onclick=()=>{if(!selected)return;state=M.normalize({...state,stage:selected.id});save();paint();choose(selected.id,false)};
  $('j-land').onclick=()=>{const region=$('j-region');region?.remove();showSurface()};
  $('j-back').onclick=()=>{if(selected)choose(selected.id,false)};
@@ -60,6 +60,6 @@
  $('j-create').onclick=()=>{$('j-dialog').showModal()};$('j-cancel').onclick=()=>$('j-dialog').close();
  $('j-form').onsubmit=e=>{e.preventDefault();const d=new FormData(e.currentTarget);try{const world={id:'custom-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),name:String(d.get('name')).trim(),desc:String(d.get('desc')).trim(),color:String(d.get('color'))};state=M.addWorld(state,world);save();paint();$('j-dialog').close();e.currentTarget.reset();choose(world.id,true)}catch(err){$('j-status').textContent=err.message}};
  if(hasGL){const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointerup',e=>{if(!down||landing||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5){down=null;return}down=null;const r=renderer.domElement.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);const hit=ray.intersectObjects([...visuals.values()].map(v=>v.planet),false)[0];if(hit){for(const [id,obj] of visuals)if(obj.planet===hit.object){choose(id,true);break}}})}
- window.EverflowJourney={frame(){if(!hasGL)return;for(const [id,v] of visuals){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.planet.rotation.y+=.002;const p=v.position.clone().project(camera),el=markerEls.get(id);if(!el)continue;el.hidden=landing||p.z>=1||p.z<=-1||Math.abs(p.x)>1||Math.abs(p.y)>1;if(!el.hidden){el.style.left=(p.x*.5+.5)*innerWidth+'px';el.style.top=(-p.y*.5+.5)*innerHeight+'px'}}}};
+ window.EverflowJourney={frame(){if(!hasGL)return;for(const [id,v] of visuals){if(!reducedMotion.matches)v.planet.rotation.y+=.002;const p=v.position.clone().project(camera),el=markerEls.get(id);if(!el)continue;el.hidden=landing||p.z>=1||p.z<=-1||Math.abs(p.x)>1||Math.abs(p.y)>1;if(!el.hidden){el.style.left=(p.x*.5+.5)*innerWidth+'px';el.style.top=(-p.y*.5+.5)*innerHeight+'px'}}}};
  paint();
 })();
