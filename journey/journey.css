@@ -15,3 +15,9 @@ body.journey-mode #title,body.journey-mode #topbar,body.journey-mode #beacons,bo
 @media(max-width:700px){.j-header{top:10px;left:12px;right:12px}.j-header h1{font-size:20px}.j-header p{font-size:11px}.j-panel{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:37dvh;padding:10px}.j-panel h2{font-size:15px}.j-panel .j-muted{display:none}#j-stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#j-stages button{font-size:11px;padding:5px;white-space:normal}#j-stages small{display:none}#j-create,#j-home{width:auto;margin-right:5px;font-size:11px}#j-detail{top:90px;right:12px;width:min(240px,calc(100vw - 24px));padding:10px}.j-marker{font-size:10px!important}#j-surface{padding:12px}}
 
 .j-panel,.j-header{z-index:2}#j-detail{z-index:3}#j-surface{z-index:4}
+
+body.journey-surface-active .j-panel,body.journey-surface-active .j-header{display:none}
+body.journey-surface-active #j-surface{left:auto;right:18px;top:18px;transform:none;width:min(330px,calc(100vw - 36px));max-height:calc(100dvh - 36px);background:#071020e8}
+body.journey-surface-active #j-map svg{max-height:24vh}
+body.journey-surface-active #j-surface h2{font-size:15px}
+@media(max-width:700px){body.journey-surface-active #j-surface{top:auto;bottom:8px;right:8px;width:calc(100vw - 16px);max-height:48dvh}body.journey-surface-active #j-map svg{max-height:18vh}}

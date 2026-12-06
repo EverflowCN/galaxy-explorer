@@ -4442,6 +4442,7 @@
     if (videoMode) videoClockMs += videoFrameStepMs;
     videoFrameCount++;
     var nowMs = videoNow(), t = (nowMs - t0) / 1000;
+    if (window.EverflowJourney && window.EverflowJourney.renderSurface(nowMs)) { rafId = requestAnimationFrame(frame); return; }
     if (viewMode === 'sky') {
       if (skyDive && stepSkyDive()) { // dive-into-Earth prologue: render the solar scene one last stretch
         if (solarComposer) solarComposer.render(); else renderer.render(solarScene, solarCamera);
@@ -5823,6 +5824,7 @@
   } else startLoop();
 </script>
 <script src="journey/model.js"></script>
+<script src="journey/surface.js"></script>
 <script src="journey/journey.js"></script>
 </body>
 </html>

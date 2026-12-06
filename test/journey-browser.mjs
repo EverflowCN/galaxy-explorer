@@ -22,10 +22,13 @@ try{
  assert((await page.locator('#j-current').textContent()).includes('真题'));
  await page.getByRole('button',{name:'降临大陆'}).click();
  await page.getByRole('heading',{name:'真题星 · 学科大陆'}).waitFor();
+ await page.locator('body.journey-surface-active').waitFor();
+ assert.equal(await page.locator('canvas').count(),1,'Reuse the existing WebGL canvas');
  await page.getByRole('button',{name:'探索数学大陆'}).click();
  assert.equal(await page.getByRole('link',{name:'进入 Everflow 学习区域'}).getAttribute('href'),'https://evera.top/math/');
  await page.screenshot({path:'test-results/continent.png'});
  await page.getByRole('button',{name:'返回星球'}).click();
+ assert.equal(await page.locator('body.journey-surface-active').count(),0);
  await page.getByRole('button',{name:'创建星球',exact:false}).first().click();
  await page.locator('#j-form input[name=name]').fill('线代星');
  await page.locator('#j-form textarea').fill('特征值专项');

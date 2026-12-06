@@ -12,7 +12,7 @@
  document.body.append(root);document.body.classList.add('journey-mode');
  const $=id=>document.getElementById(id),worlds=()=>[...M.stages,...state.worlds],worldName=w=>w.name.endsWith('星')?w.name:w.name+'星';
  const hasGL=typeof THREE!=='undefined'&&typeof scene!=='undefined'&&typeof camera!=='undefined'&&typeof controls!=='undefined'&&typeof renderer!=='undefined'&&!!renderer;
- let group=null;const visuals=new Map(),markerEls=new Map();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ let group=null,surface=null;const visuals=new Map(),markerEls=new Map();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function save(){try{localStorage.setItem(K,JSON.stringify(state));saveError=false}catch{saveError=true}$('j-status').textContent=saveError?'本地保存失败，本次修改仅在当前页面有效。':''}
  function button(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);return b}
  function makeTexture(world){
@@ -38,13 +38,14 @@
    const mark=markerEls.get(w.id);if(mark){mark.classList.toggle('current',state.stage===w.id);mark.setAttribute('aria-current',state.stage===w.id?'true':'false')}
   }
  }
+ function exitSurface(){if(surface){surface.dispose();surface=null}document.body.classList.remove('journey-surface-active');if(hasGL)controls.enabled=true}
  function choose(id,fly){
-  const w=worlds().find(s=>s.id===id);if(!w)return;selected=w;landing=false;$('j-surface').hidden=true;$('j-detail').hidden=false;$('j-name').textContent=worldName(w);$('j-desc').textContent=w.desc||'自定义学习目标';$('j-set').textContent=state.stage===id?'已标记为当前阶段':'标记为我的当前阶段';$('j-set').disabled=state.stage===id;
+  const w=worlds().find(s=>s.id===id);if(!w)return;exitSurface();selected=w;landing=false;$('j-surface').hidden=true;$('j-detail').hidden=false;$('j-name').textContent=worldName(w);$('j-desc').textContent=w.desc||'自定义学习目标';$('j-set').textContent=state.stage===id?'已标记为当前阶段':'标记为我的当前阶段';$('j-set').disabled=state.stage===id;
   if(fly&&hasGL&&typeof flyTo==='function'&&visuals.has(id)){const p=visuals.get(id).position,dir=camera.position.clone().sub(p);if(dir.lengthSq()<1)dir.set(0,.4,1);dir.normalize();flyTo(p.clone().addScaledVector(dir,68),p,1100)}
  }
  function svgNode(name,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n}
  function showSurface(){
-  if(!selected)return;landing=true;$('j-detail').hidden=true;$('j-surface').hidden=false;$('j-surface-title').textContent=worldName(selected)+' · 学科大陆';
+  if(!selected)return;landing=true;if(hasGL&&window.JourneySurface&&!surface){try{if(typeof flyState!=='undefined')flyState=null;controls.enabled=false;surface=window.JourneySurface.createSurface({THREE,renderer,model:M,world:selected,reducedMotion,onSubject:explore});document.body.classList.add('journey-surface-active')}catch(err){exitSurface();$('j-status').textContent='三维地形不可用，已保留二维地图。'}}$('j-detail').hidden=true;$('j-surface').hidden=false;for(const el of markerEls.values())el.hidden=true;$('j-surface-title').textContent=worldName(selected)+' · 学科大陆';
   const svg=svgNode('svg',{viewBox:'0 0 320 220',role:'group','aria-label':'程序生成的大陆地图'}),points=M.terrain(selected.id),poly=svgNode('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:selected.color,stroke:'#c7def8','stroke-width':'1.5'});svg.append(poly);
   const seed=M.seeded(M.hash(selected.id+'-terrain'));for(let i=0;i<45;i++){const a=seed()*Math.PI*2,r=Math.sqrt(seed())*62,x=160+Math.cos(a)*r,y=110+Math.sin(a)*r*.72;svg.append(svgNode('path',{d:'M'+(x-4)+' '+(y+3)+' L'+x+' '+(y-4)+' L'+(x+4)+' '+(y+3),fill:'none',stroke:'#142f3d','stroke-opacity':'.34','stroke-width':'1'}))}
   const coords=[[122,81],[194,81],[122,141],[194,141]];
@@ -56,10 +57,10 @@
  $('j-land').onclick=()=>{const region=$('j-region');region?.remove();showSurface()};
  $('j-back').onclick=()=>{if(selected)choose(selected.id,false)};
  $('j-close').onclick=()=>{$('j-detail').hidden=true;selected=null};
- $('j-home').onclick=()=>{landing=false;selected=null;$('j-surface').hidden=true;$('j-detail').hidden=true;if(hasGL&&typeof flyTo==='function')flyTo(new THREE.Vector3(0,529,715),new THREE.Vector3(0,0,0),1100)};
+ $('j-home').onclick=()=>{exitSurface();landing=false;selected=null;$('j-surface').hidden=true;$('j-detail').hidden=true;if(hasGL&&typeof flyTo==='function')flyTo(new THREE.Vector3(0,529,715),new THREE.Vector3(0,0,0),1100)};
  $('j-create').onclick=()=>{$('j-dialog').showModal()};$('j-cancel').onclick=()=>$('j-dialog').close();
  $('j-form').onsubmit=e=>{e.preventDefault();const d=new FormData(e.currentTarget);try{const world={id:'custom-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),name:String(d.get('name')).trim(),desc:String(d.get('desc')).trim(),color:String(d.get('color'))};state=M.addWorld(state,world);save();paint();$('j-dialog').close();e.currentTarget.reset();choose(world.id,true)}catch(err){$('j-status').textContent=err.message}};
  if(hasGL){const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointerup',e=>{if(!down||landing||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5){down=null;return}down=null;const r=renderer.domElement.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);const hit=ray.intersectObjects([...visuals.values()].map(v=>v.planet),false)[0];if(hit){for(const [id,obj] of visuals)if(obj.planet===hit.object){choose(id,true);break}}})}
- window.EverflowJourney={frame(){if(!hasGL)return;for(const [id,v] of visuals){if(!reducedMotion.matches)v.planet.rotation.y+=.002;const p=v.position.clone().project(camera),el=markerEls.get(id);if(!el)continue;el.hidden=landing||p.z>=1||p.z<=-1||Math.abs(p.x)>1||Math.abs(p.y)>1;if(!el.hidden){el.style.left=(p.x*.5+.5)*innerWidth+'px';el.style.top=(-p.y*.5+.5)*innerHeight+'px'}}}};
+ window.EverflowJourney={renderSurface(now){return !!(surface&&surface.render(now))},frame(){if(!hasGL)return;for(const [id,v] of visuals){if(!reducedMotion.matches)v.planet.rotation.y+=.002;const p=v.position.clone().project(camera),el=markerEls.get(id);if(!el)continue;el.hidden=landing||p.z>=1||p.z<=-1||Math.abs(p.x)>1||Math.abs(p.y)>1;if(!el.hidden){el.style.left=(p.x*.5+.5)*innerWidth+'px';el.style.top=(-p.y*.5+.5)*innerHeight+'px'}}}};
  paint();
 })();

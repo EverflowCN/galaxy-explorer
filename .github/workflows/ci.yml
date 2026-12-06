@@ -3,6 +3,8 @@ name: CI
 # Pull requests get the same checks the deploy runs before publishing (see deploy-pages.yml).
 on:
   pull_request:
+  push:
+    branches: [Galaxy]
   workflow_dispatch:
 
 concurrency:
