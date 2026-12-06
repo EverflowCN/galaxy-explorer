@@ -239,6 +239,7 @@
   #audiolist .a-track:focus-visible { outline-offset: -2px; } /* the list clips its overflow */
   #audiolist .a-track.on { color: #34d399; }
 </style>
+<link rel="stylesheet" href="journey/journey.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -4441,6 +4442,7 @@
     if (videoMode) videoClockMs += videoFrameStepMs;
     videoFrameCount++;
     var nowMs = videoNow(), t = (nowMs - t0) / 1000;
+    if (window.EverflowJourney && window.EverflowJourney.renderSurface(nowMs)) { rafId = requestAnimationFrame(frame); return; }
     if (viewMode === 'sky') {
       if (skyDive && stepSkyDive()) { // dive-into-Earth prologue: render the solar scene one last stretch
         if (solarComposer) solarComposer.render(); else renderer.render(solarScene, solarCamera);
@@ -4539,6 +4541,7 @@
     if (!stepFly()) controls.update(); // while flying to a galaxy, stepFly drives the camera
     render();
     updateBeacons(); // after render: galaxyRoot/camera world matrices are fresh
+    if (window.EverflowJourney) window.EverflowJourney.frame();
     rafId = requestAnimationFrame(frame);
   }
   function rescalePointSizes(f) { // point shaders bake renderer.getPixelRatio() into uSize/uCap at build time
@@ -5701,7 +5704,7 @@
   // track. Playback starts only on a user gesture (autoplay policy). To add music,
   // drop .mp3 files in ./audio/ and list their file names here. Empty → the speaker
   // button is hidden.
-  var MUSIC_TRACKS = ['ambient-space 1.mp3', 'ambient-space 2.mp3', 'the_mountain.mp3'];
+  var MUSIC_TRACKS = new URLSearchParams(location.search).get('astronomy') === '1' ? ['ambient-space 1.mp3', 'ambient-space 2.mp3', 'the_mountain.mp3'] : [];
   var musicEl = null, musicTrack = -1, musicOn = false;
   var audioBtn = document.getElementById('audiobtn'), audioList = document.getElementById('audiolist');
   if (!MUSIC_TRACKS.length) document.getElementById('audio').style.display = 'none';
@@ -5730,6 +5733,7 @@
   }
   function musicRemember(state) { try { localStorage.setItem('gx-music', state); } catch (e) {} } // only user-driven states persist (not autoplay blocks)
   function musicToggle() {
+    if (!MUSIC_TRACKS.length) return;
     if (videoMode) { musicOn = false; musicPaint(); return; }
     if (!musicEl || musicTrack < 0) { musicPlay(0); return; } // first toggle starts track 1
     if (musicOn) { musicEl.muted = true; musicOn = false; musicRemember('off'); }
@@ -5819,5 +5823,8 @@
     document.head.appendChild(solarTestScript);
   } else startLoop();
 </script>
+<script src="journey/model.js"></script>
+<script src="journey/surface.js"></script>
+<script src="journey/journey.js"></script>
 </body>
 </html>

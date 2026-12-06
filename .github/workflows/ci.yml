@@ -3,6 +3,8 @@ name: CI
 # Pull requests get the same checks the deploy runs before publishing (see deploy-pages.yml).
 on:
   pull_request:
+  push:
+    branches: [Galaxy]
   workflow_dispatch:
 
 concurrency:
@@ -26,3 +28,18 @@ jobs:
       # Dependency-free: JS syntax, asset integrity, and HTML sanity checks.
       - name: Validate (JS syntax, assets, HTML)
         run: node .github/scripts/validate.mjs
+
+      - name: Validate Everflow Journey model
+        run: node test/journey-test.mjs
+
+      - name: Install browser tests
+        run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Test Journey browser flow
+        timeout-minutes: 8
+        run: node test/journey-browser.mjs
+      - name: Upload Journey screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-screenshots
+          path: test-results
