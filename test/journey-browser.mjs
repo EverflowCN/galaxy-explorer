@@ -48,6 +48,12 @@ try{
  assert.equal(await page.locator('#j-stages button').count(),7);
  assert((await page.locator('#j-current').textContent()).includes('真题'));
  assert((await page.locator('#j-crowd').textContent()).includes('尚未连接'));
+ const [backup]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'导出旅程'}).click()]);
+ const backupPath=await backup.path();assert(backupPath);const exported=JSON.parse(await readFile(backupPath,'utf8'));assert.equal(exported.format,'everflow-odyssey');assert.equal(exported.state.tasks.length,1);
+ await page.locator('#j-backup-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('invalid')});await page.getByText('导入失败：不是合法的 JSON 备份',{exact:true}).waitFor();
+ assert.equal(await page.locator('#j-stages button').count(),7);
+ page.once('dialog',d=>d.accept());await page.locator('#j-backup-file').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});
+ await page.getByText('旅程备份已恢复。',{exact:true}).waitFor();assert.equal(await page.locator('#j-stages button').count(),7);
  await page.screenshot({path:'test-results/galaxy-desktop.png'});
  await page.setViewportSize({width:390,height:844});await page.locator('#j-stages button').nth(3).click();
  await page.getByRole('button',{name:'降临大陆'}).click();

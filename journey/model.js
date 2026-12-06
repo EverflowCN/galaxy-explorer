@@ -18,9 +18,20 @@
  function toggleTask(state,id){return normalize({...state,tasks:state.tasks.map(t=>t.id===id?{...t,done:!t.done}:t)})}
  function removeTask(state,id){return normalize({...state,tasks:state.tasks.filter(t=>t.id!==id)})}
  function taskStats(state,world,subject){const rows=state.tasks.filter(t=>t.world===world&&(!subject||t.subject===subject));return {total:rows.length,done:rows.filter(t=>t.done).length}}
+ const BACKUP_LIMIT=1024*1024;
+ function exportWorld(state){return JSON.stringify({format:'everflow-odyssey',version:1,state:normalize(state)},null,2)}
+ function importWorld(text){
+  if(typeof text!=='string'||text.length>BACKUP_LIMIT)throw Error('备份文件超过 1 MB');
+  let doc;try{doc=JSON.parse(text)}catch{throw Error('不是合法的 JSON 备份')}
+  if(!doc||doc.format!=='everflow-odyssey'||doc.version!==1||!doc.state||typeof doc.state!=='object'||Array.isArray(doc.state))throw Error('不支持的备份格式或版本');
+  const raw=doc.state;if(!Array.isArray(raw.worlds)||!Array.isArray(raw.tasks)||!Array.isArray(raw.visited)||raw.worlds.length>60||raw.tasks.length>1000||raw.visited.length>264)throw Error('备份数据结构或数量无效');
+  const state=normalize(raw);if(state.worlds.length!==raw.worlds.length||state.tasks.length!==raw.tasks.length||state.visited.length!==raw.visited.length||state.stage!==raw.stage)throw Error('备份存在无效、重复或孤立记录，请修复原文件');
+  if(raw.visited.some(v=>typeof v!=='string'||v.split('/').length!==2))throw Error('无效大陆记录');
+  return state
+ }
  function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
  function seeded(seed){let n=seed>>>0;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
  function terrain(id){const rand=seeded(hash(id)),points=[];for(let i=0;i<56;i++){const a=i*Math.PI*2/56,r=78+rand()*17+8*Math.sin(a*3);points.push([Math.round(160+r*Math.cos(a)),Math.round(110+.74*r*Math.sin(a))])}return points}
  function crowd(raw){if(!raw||raw.source!=='consented-aggregate'||!Number.isInteger(raw.total)||raw.total<10||!Array.isArray(raw.stages))return null;const rows=raw.stages.filter(x=>valid.has(x?.id)&&Number.isInteger(x.count)&&x.count>=5);if(new Set(rows.map(x=>x.id)).size!==rows.length||rows.reduce((n,x)=>n+x.count,0)>raw.total)return null;return {total:raw.total,stages:rows}}
- return {stages,subjects,normalize,addWorld,editWorld,removeWorld,addTask,toggleTask,removeTask,taskStats,terrain,crowd,hash,seeded};
+ return {stages,subjects,normalize,addWorld,editWorld,removeWorld,addTask,toggleTask,removeTask,taskStats,exportWorld,importWorld,BACKUP_LIMIT,terrain,crowd,hash,seeded};
 });

@@ -18,6 +18,11 @@ s=M.addTask(s,{id:'task-one',world:'custom-abc',subject:'math',title:'重做线�
 s=M.toggleTask(s,'task-one');assert.deepEqual(M.taskStats(s,'custom-abc','math'),{total:1,done:1});assert.equal(M.normalize(JSON.parse(JSON.stringify(s))).tasks[0].done,true);
 assert.throws(()=>M.addTask(s,{id:'task-bad',world:'unknown',subject:'math',title:'无效'}));
 assert.throws(()=>M.removeWorld(s,'papers'));assert.equal(M.removeWorld({...s,stage:'custom-abc',visited:['custom-abc/math']},'custom-abc').stage,null);assert.equal(M.removeWorld(s,'custom-abc').tasks.length,0);
+assert.deepEqual(M.importWorld(M.exportWorld(s)),s);
+assert.throws(()=>M.importWorld('invalid'));
+assert.throws(()=>M.importWorld(JSON.stringify({format:'everflow-odyssey',version:2,state:s})));
+assert.throws(()=>M.importWorld(JSON.stringify({format:'everflow-odyssey',version:1,state:{...s,tasks:[...s.tasks,...s.tasks]}})));
+assert.throws(()=>M.importWorld(' '.repeat(M.BACKUP_LIMIT+1)));
 new vm.Script(readFileSync(new URL('../journey/surface.js',import.meta.url),'utf8'));
 new vm.Script(readFileSync(new URL('../journey/journey.js',import.meta.url),'utf8'));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert(html.includes('window.EverflowJourney.frame()'));assert(html.includes('src="journey/journey.js"'));

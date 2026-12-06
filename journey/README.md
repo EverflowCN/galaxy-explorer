@@ -15,3 +15,7 @@ Custom planets can be renamed, recolored or deleted (with confirmation); deletio
 ## Publication prerequisite
 
 The fork currently has no GitHub Pages site. Repository Settings → Actions → General must allow workflows; enable the repository's fork workflows in Actions if needed. Settings → Pages → Source must use GitHub Actions before a deployment can be verified. Do not merge the Galaxy branch merely to bypass browser tests.
+
+## Backup and restore
+
+Export downloads an `everflow-odyssey` v1 JSON file containing only the local stage, custom planets, subject tasks and visit records. Import validates schema, file size and references; it previews counts and requires confirmation before replacing state. Malformed or unsupported backups leave current data unchanged. Backups are not sent to a server. A backup can contain personal learning plans; keep it private.
